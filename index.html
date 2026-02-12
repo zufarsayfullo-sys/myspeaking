@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Speaking Part 2 Exam Platform</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --accent: #f43f5e;
+            --bg-dark: #0f172a;
+            --prep-color: #fbbf24;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.85)),
+                         url('https://images.unsplash.com/photo-1434031211128-095490e7e7bb?auto=format&fit=crop&q=80&w=2070');
+            background-size: cover;
+            background-attachment: fixed;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* Floating Phrases */
+        .clue {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            pointer-events: none;
+            animation: float 12s infinite ease-in-out;
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 0;
+            white-space: nowrap;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(15px, -25px) rotate(3deg); }
+            66% { transform: translate(-10px, 15px) rotate(-3deg); }
+        }
+
+        header { margin: 30px 0; text-align: center; z-index: 1; }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            z-index: 10;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        input[type="text"] {
+            padding: 15px;
+            width: 80%;
+            border-radius: 8px;
+            border: 1px solid var(--primary);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .card-btn {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid var(--primary);
+            color: white;
+            padding: 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        .card-btn:hover { 
+            background: var(--primary); 
+            transform: scale(1.05); 
+        }
+
+        .card-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .card-topic {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            line-height: 1.3;
+        }
+
+        .hidden { display: none; }
+
+        #timer {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin: 10px 0;
+        }
+
+        #timer.prep-mode {
+            color: var(--prep-color);
+        }
+
+        .timer-label {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+
+        .cue-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: left;
+            line-height: 1.8;
+        }
+
+        .cue-card h3 {
+            color: var(--primary);
+            margin-top: 0;
+            font-size: 1.4rem;
+        }
+
+        .cue-card ul {
+            margin: 15px 0;
+            padding-left: 20px;
+        }
+
+        .cue-card li {
+            margin: 8px 0;
+            color: #e2e8f0;
+        }
+
+        .mic-wave {
+            width: 70px;
+            height: 70px;
+            background: var(--accent);
+            border-radius: 50%;
+            margin: 15px auto;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 1.5s infinite;
+        }
+
+        .mic-wave.prep-mode {
+            background: var(--prep-color);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(244, 63, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+        }
+
+        @keyframes pulse-prep {
+            0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(251, 191, 36, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+        }
+
+        .btn-main {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        .btn-start { background: var(--primary); }
+        .btn-prep { background: var(--prep-color); }
+
+        .warning-box {
+            background: rgba(244, 63, 94, 0.2);
+            border: 1px solid var(--accent);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            color: #fda4af;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="clue" style="top: 15%; left: 5%;">"Describe in detail..."</div>
+    <div class="clue" style="top: 10%; right: 10%;">"You should say..."</div>
+    <div class="clue" style="bottom: 20%; left: 10%;">"Explain why..."</div>
+    <div class="clue" style="bottom: 10%; right: 5%;">"Well, let me tell you..."</div>
+    <div class="clue" style="top: 40%; left: 2%;">"One thing I'd like to mention"</div>
+    <div class="clue" style="top: 60%; right: 3%;">"What made it special..."</div>
+
+    <header>
+        <h1>IELTS Speaking Part 2 Exam</h1>
+    </header>
+
+    <div class="container" id="name-screen">
+        <h2>Welcome</h2>
+        <p>Please enter your full name to start the exam:</p>
+        <input type="text" id="user-name" placeholder="Full Name" autocomplete="off">
+        <br>
+        <button class="btn-main" onclick="showMenu()">Continue to Cue Cards</button>
+    </div>
+
+    <div class="container hidden" id="menu-screen">
+        <h2>Select Your Cue Card</h2>
+        <p style="color: #94a3b8; margin-bottom: 20px;">Choose a topic for your 2-minute talk</p>
+        <div class="grid" id="card-grid"></div>
+    </div>
+
+    <div class="container hidden" id="exam-screen">
+        <h2 id="card-display-title">Cue Card</h2>
+        
+        <div id="cue-card-display" class="cue-card"></div>
+        
+        <div id="timer-ui" class="hidden">
+            <div class="timer-label" id="timer-label">Preparation Time</div>
+            <div class="mic-wave prep-mode" id="mic-animation">📝</div>
+            <div id="timer" class="prep-mode">60</div>
+        </div>
+        
+        <button id="start-prep-btn" class="btn-main btn-prep" onclick="startPreparation()">Start Preparation (1 min)</button>
+        <button id="next-prep-btn" class="btn-main hidden" onclick="skipToSpeaking()">Next (Start Speaking)</button>
+        <button id="next-speak-btn" class="btn-main hidden" onclick="finishExam()">Next (Finish)</button>
+    </div>
+
+    <div class="container hidden" id="result-screen">
+        <h2 id="final-status">Uploading...</h2>
+
+        <div class="warning-box" id="warning-area">
+            ⚠️ WARNING: DO NOT CLOSE THIS PAGE YET.<br>
+            Your audio is being sent to the teacher. This may take a moment.
+        </div>
+
+        <p id="done-message">Processing your results.</p>
+        <br>
+        <button onclick="location.reload()" style="background:none; border:none; color:gray; cursor:pointer; text-decoration: underline;">Take another test</button>
+    </div>
+
+    <script>
+        const cueCards = {
+            5: {
+                topic: "Good friend who is important to you",
+                bullets: [
+                    "Who this person is",
+                    "How you met this person",
+                    "What you do together",
+                    "And explain why this friend is important to you"
+                ]
+            },
+            6: {
+                topic: "Getting lost",
+                bullets: [
+                    "When and where it happened",
+                    "Who you were with",
+                    "How you felt about it",
+                    "And explain how you found your way"
+                ]
+            },
+            7: {
+                topic: "Trip you'd like to make again",
+                bullets: [
+                    "Where you went",
+                    "When you went there",
+                    "What you did during the trip",
+                    "And explain why you'd like to make this trip again"
+                ]
+            },
+            8: {
+                topic: "Natural talent",
+                bullets: [
+                    "What the talent is",
+                    "When you discovered it",
+                    "How you developed it",
+                    "And explain how this talent has helped you"
+                ]
+            },
+            9: {
+                topic: "Person who enjoys working for a family business",
+                bullets: [
+                    "Who this person is",
+                    "What family business they work for",
+                    "What their role is",
+                    "And explain why they enjoy working there"
+                ]
+            },
+            10: {
+                topic: "Good habit",
+                bullets: [
+                    "What the habit is",
+                    "When you developed it",
+                    "How it helps you",
+                    "And explain why you think it's a good habit"
+                ]
+            },
+            11: {
+                topic: "Old thing in your family",
+                bullets: [
+                    "What it is",
+                    "How long your family has had it",
+                    "How it is used",
+                    "And explain why it's important to your family"
+                ]
+            },
+            12: {
+                topic: "Apology",
+                bullets: [
+                    "When this happened",
+                    "Who you apologized to",
+                    "What you had done",
+                    "And explain how you felt about apologizing"
+                ]
+            },
+            13: {
+                topic: "Speaking a foreign language for the first time",
+                bullets: [
+                    "When and where this happened",
+                    "What language you spoke",
+                    "Who you spoke to",
+                    "And explain how you felt about it"
+                ]
+            },
+            14: {
+                topic: "Exciting activity you tried for the first time",
+                bullets: [
+                    "What the activity was",
+                    "When and where you tried it",
+                    "Who you did it with",
+                    "And explain why it was exciting"
+                ]
+            },
+            15: {
+                topic: "Something interesting on social media",
+                bullets: [
+                    "What you saw",
+                    "Where you saw it",
+                    "Who created it",
+                    "And explain why it was interesting to you"
+                ]
+            },
+            16: {
+                topic: "Book you read",
+                bullets: [
+                    "What book it was",
+                    "When you read it",
+                    "What it was about",
+                    "And explain what you learned from it"
+                ]
+            },
+            17: {
+                topic: "Area of science you're interested in",
+                bullets: [
+                    "What area of science it is",
+                    "When you became interested in it",
+                    "How you learn about it",
+                    "And explain why you find it interesting"
+                ]
+            },
+            18: {
+                topic: "Successful sportsperson you admire",
+                bullets: [
+                    "Who this person is",
+                    "What sport they play",
+                    "What they have achieved",
+                    "And explain why you admire them"
+                ]
+            },
+            19: {
+                topic: "Toy or game you liked in your childhood",
+                bullets: [
+                    "What it was",
+                    "When you got it",
+                    "How you played with it",
+                    "And explain why you liked it"
+                ]
+            },
+            20: {
+                topic: "Waiting for something special",
+                bullets: [
+                    "What you were waiting for",
+                    "How long you had to wait",
+                    "What you did while waiting",
+                    "And explain how you felt about waiting"
+                ]
+            },
+            21: {
+                topic: "Interesting building",
+                bullets: [
+                    "Where it is located",
+                    "What it looks like",
+                    "What it is used for",
+                    "And explain why you find it interesting"
+                ]
+            },
+            22: {
+                topic: "Important decision made with the help of other people",
+                bullets: [
+                    "What the decision was",
+                    "Who helped you",
+                    "How they helped you",
+                    "And explain why their help was important"
+                ]
+            },
+            23: {
+                topic: "Dinner with your friends or family",
+                bullets: [
+                    "When and where it happened",
+                    "Who you were with",
+                    "What you ate",
+                    "And explain why it was memorable"
+                ]
+            },
+            24: {
+                topic: "Creative person you admire",
+                bullets: [
+                    "Who this person is",
+                    "What they create",
+                    "How you know about them",
+                    "And explain why you admire them"
+                ]
+            },
+            25: {
+                topic: "Speech you gave",
+                bullets: [
+                    "When and where you gave it",
+                    "What it was about",
+                    "Who your audience was",
+                    "And explain how you felt about giving the speech"
+                ]
+            },
+            26: {
+                topic: "Water sport you want to try",
+                bullets: [
+                    "What the sport is",
+                    "Where you would do it",
+                    "What equipment you would need",
+                    "And explain why you want to try it"
+                ]
+            },
+            27: {
+                topic: "Positive change in your daily routine",
+                bullets: [
+                    "What the change was",
+                    "When you made it",
+                    "Why you made it",
+                    "And explain how it has affected your life"
+                ]
+            },
+            28: {
+                topic: "Long journey you had",
+                bullets: [
+                    "Where you went",
+                    "How you traveled",
+                    "Who you went with",
+                    "And explain what made the journey memorable"
+                ]
+            },
+            29: {
+                topic: "Electricity cut off",
+                bullets: [
+                    "When and where it happened",
+                    "How long it lasted",
+                    "What you did during that time",
+                    "And explain how you felt about it"
+                ]
+            },
+            30: {
+                topic: "Good service you received",
+                bullets: [
+                    "Where you received the service",
+                    "What the service was",
+                    "Who provided it",
+                    "And explain why it was good service"
+                ]
+            },
+            31: {
+                topic: "Something you broke",
+                bullets: [
+                    "What you broke",
+                    "When and how it happened",
+                    "What you did after breaking it",
+                    "And explain how you felt about it"
+                ]
+            },
+            32: {
+                topic: "Interesting traditional story",
+                bullets: [
+                    "What the story is about",
+                    "How you learned about it",
+                    "Who told you the story",
+                    "And explain why you find it interesting"
+                ]
+            },
+            33: {
+                topic: "Invention",
+                bullets: [
+                    "What the invention is",
+                    "Who invented it",
+                    "How it works",
+                    "And explain why it's important"
+                ]
+            },
+            34: {
+                topic: "Natural place",
+                bullets: [
+                    "Where it is",
+                    "What it looks like",
+                    "When you visited it",
+                    "And explain why you like this place"
+                ]
+            },
+            35: {
+                topic: "Popular person",
+                bullets: [
+                    "Who this person is",
+                    "What they are famous for",
+                    "How you know about them",
+                    "And explain why they are popular"
+                ]
+            },
+            36: {
+                topic: "Unusual meal",
+                bullets: [
+                    "What you ate",
+                    "Where you had it",
+                    "Who you were with",
+                    "And explain why it was unusual"
+                ]
+            },
+            37: {
+                topic: "Film you felt disappointed about",
+                bullets: [
+                    "What film it was",
+                    "When you watched it",
+                    "What it was about",
+                    "And explain why you were disappointed"
+                ]
+            },
+            38: {
+                topic: "Family member that made you feel proud",
+                bullets: [
+                    "Who this person is",
+                    "What they did",
+                    "When this happened",
+                    "And explain why you felt proud"
+                ]
+            },
+            39: {
+                topic: "Perfect job",
+                bullets: [
+                    "What the job would be",
+                    "What you would do",
+                    "What skills you would need",
+                    "And explain why this would be perfect for you"
+                ]
+            },
+            40: {
+                topic: "Not being allowed to use a mobile phone",
+                bullets: [
+                    "When and where this happened",
+                    "Why you couldn't use your phone",
+                    "How you felt about it",
+                    "And explain what you did instead"
+                ]
+            },
+            41: {
+                topic: "Famous person you'd like to meet",
+                bullets: [
+                    "Who this person is",
+                    "What they are famous for",
+                    "What you would like to ask them",
+                    "And explain why you want to meet them"
+                ]
+            },
+            42: {
+                topic: "Place in your home where you can relax",
+                bullets: [
+                    "Where it is",
+                    "What it looks like",
+                    "What you do there",
+                    "And explain why you find it relaxing"
+                ]
+            },
+            43: {
+                topic: "Something you can't live without",
+                bullets: [
+                    "What it is",
+                    "How long you've had it",
+                    "How you use it",
+                    "And explain why you can't live without it"
+                ]
+            },
+            44: {
+                topic: "Occasion when many people were smiling",
+                bullets: [
+                    "When and where it happened",
+                    "Who was there",
+                    "What was happening",
+                    "And explain why everyone was smiling"
+                ]
+            },
+            45: {
+                topic: "Advice you gave",
+                bullets: [
+                    "Who you gave advice to",
+                    "What the advice was about",
+                    "Why they needed advice",
+                    "And explain whether your advice was helpful"
+                ]
+            },
+            46: {
+                topic: "App or program",
+                bullets: [
+                    "What the app/program is",
+                    "What it does",
+                    "How you use it",
+                    "And explain why you find it useful"
+                ]
+            },
+            47: {
+                topic: "Country to work or live in for a short period of time",
+                bullets: [
+                    "Which country it is",
+                    "Why you would choose it",
+                    "What you would do there",
+                    "And explain how long you would stay"
+                ]
+            },
+            48: {
+                topic: "Thing your family has kept for a long time",
+                bullets: [
+                    "What it is",
+                    "How long your family has had it",
+                    "Why it has been kept",
+                    "And explain what it means to your family"
+                ]
+            },
+            49: {
+                topic: "Trip by bike, car or motorbike you want to have",
+                bullets: [
+                    "Where you would go",
+                    "Who you would go with",
+                    "What you would see",
+                    "And explain why you want to take this trip"
+                ]
+            },
+            50: {
+                topic: "Shopping mall",
+                bullets: [
+                    "Where it is located",
+                    "How often you go there",
+                    "What you do there",
+                    "And explain what you like about it"
+                ]
+            },
+            51: {
+                topic: "Imagination",
+                bullets: [
+                    "When you used your imagination",
+                    "What you imagined",
+                    "Why you needed to use imagination",
+                    "And explain the result of using your imagination"
+                ]
+            },
+            52: {
+                topic: "Film you watched and enjoyed",
+                bullets: [
+                    "What film it was",
+                    "When you watched it",
+                    "What it was about",
+                    "And explain why you enjoyed it"
+                ]
+            },
+            53: {
+                topic: "Story you read recently",
+                bullets: [
+                    "What the story was about",
+                    "Where you read it",
+                    "When you read it",
+                    "And explain what you thought about it"
+                ]
+            },
+            54: {
+                topic: "Person who solved a problem in a smart way",
+                bullets: [
+                    "Who this person is",
+                    "What the problem was",
+                    "How they solved it",
+                    "And explain why you think it was smart"
+                ]
+            },
+            55: {
+                topic: "Person who encouraged you to protect the nature",
+                bullets: [
+                    "Who this person is",
+                    "How they encouraged you",
+                    "What actions you took",
+                    "And explain how you felt about their encouragement"
+                ]
+            },
+            56: {
+                topic: "Item on which you spent more than expected",
+                bullets: [
+                    "What the item was",
+                    "Why you bought it",
+                    "How much you spent",
+                    "And explain why you spent more than expected"
+                ]
+            },
+            57: {
+                topic: "Person who often helps others",
+                bullets: [
+                    "Who this person is",
+                    "How they help others",
+                    "Why they help people",
+                    "And explain how you feel about this person"
+                ]
+            },
+            58: {
+                topic: "Piece of technology you'd like to own",
+                bullets: [
+                    "What it is",
+                    "What it does",
+                    "How you would use it",
+                    "And explain why you want to own it"
+                ]
+            },
+            59: {
+                topic: "Music event you didn't like",
+                bullets: [
+                    "What the event was",
+                    "When and where it happened",
+                    "Who you went with",
+                    "And explain why you didn't like it"
+                ]
+            },
+            60: {
+                topic: "Encouraging someone to do what they didn't want to do",
+                bullets: [
+                    "Who you encouraged",
+                    "What you encouraged them to do",
+                    "How you encouraged them",
+                    "And explain what happened in the end"
+                ]
+            },
+            61: {
+                topic: "Friend who learned something new",
+                bullets: [
+                    "Who this friend is",
+                    "What they learned",
+                    "How they learned it",
+                    "And explain why they decided to learn it"
+                ]
+            },
+            62: {
+                topic: "Person who makes plans a lot",
+                bullets: [
+                    "Who this person is",
+                    "What kind of plans they make",
+                    "Why they make plans",
+                    "And explain what you think about their planning"
+                ]
+            },
+            63: {
+                topic: "Child who loves drawing or painting",
+                bullets: [
+                    "Who this child is",
+                    "What they like to draw or paint",
+                    "How often they do it",
+                    "And explain why they enjoy it"
+                ]
+            },
+            64: {
+                topic: "Quiet place",
+                bullets: [
+                    "Where it is",
+                    "How you found it",
+                    "What you do there",
+                    "And explain why you like this quiet place"
+                ]
+            }
+        };
+
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbymSyhzgnVgeV7x33yrTLNsfLJywDTY8G5Wv9IGWGAwcjxDZzymszYi3BacTIvCrjI/exec";
+
+        let userName = "";
+        let currentCardID = "";
+        let currentCard = null;
+        let timerVal = 60;
+        let timerInterval;
+        let mediaRecorder;
+        let audioChunks = [];
+        let isPreparation = true;
+
+        function showMenu() {
+            userName = document.getElementById('user-name').value.trim();
+            if (!userName) { 
+                alert("Please enter your name."); 
+                return; 
+            }
+
+            document.getElementById('name-screen').classList.add('hidden');
+            document.getElementById('menu-screen').classList.remove('hidden');
+            
+            const grid = document.getElementById('card-grid');
+            grid.innerHTML = "";
+            
+            Object.keys(cueCards).forEach(key => {
+                const btn = document.createElement('button');
+                btn.className = 'card-btn';
+                btn.innerHTML = `<div class="card-number">${key}</div><div class="card-topic">${cueCards[key].topic}</div>`;
+                btn.onclick = () => startExam(key);
+                grid.appendChild(btn);
+            });
+        }
+
+        async function startExam(key) {
+            currentCardID = key;
+            currentCard = cueCards[key];
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                mediaRecorder.onstop = autoUpload;
+                mediaRecorder.start();
+
+                document.getElementById('menu-screen').classList.add('hidden');
+                document.getElementById('exam-screen').classList.remove('hidden');
+                document.getElementById('card-display-title').innerText = currentCard.topic;
+                
+                displayCueCard();
+            } catch (err) { 
+                alert("Microphone access denied."); 
+            }
+        }
+
+        function displayCueCard() {
+            const cueCardDiv = document.getElementById('cue-card-display');
+            cueCardDiv.innerHTML = `
+                <h3>Describe ${currentCard.topic}</h3>
+                <p style="margin: 15px 0;">You should say:</p>
+                <ul>
+                    ${currentCard.bullets.map(bullet => `<li>${bullet}</li>`).join('')}
+                </ul>
+                <p style="margin-top: 15px; font-style: italic; color: #94a3b8;">
+                    You will have 1 minute to prepare and 2 minutes to speak.
+                </p>
+            `;
+        }
+
+        function startPreparation() {
+            document.getElementById('start-prep-btn').classList.add('hidden');
+            document.getElementById('timer-ui').classList.remove('hidden');
+            document.getElementById('mic-animation').style.display = 'flex';
+            document.getElementById('next-prep-btn').classList.remove('hidden');
+            
+            isPreparation = true;
+            timerVal = 60;
+            document.getElementById('timer-label').innerText = "Preparation Time";
+            document.getElementById('timer').className = "prep-mode";
+            document.getElementById('mic-animation').className = "mic-wave prep-mode";
+            document.getElementById('mic-animation').innerHTML = "📝";
+            document.getElementById('timer').innerText = timerVal;
+
+            timerInterval = setInterval(() => {
+                timerVal--;
+                document.getElementById('timer').innerText = timerVal;
+                if (timerVal <= 0) {
+                    clearInterval(timerInterval);
+                    startSpeaking();
+                }
+            }, 1000);
+        }
+
+        function skipToSpeaking() {
+            clearInterval(timerInterval);
+            startSpeaking();
+        }
+
+        function startSpeaking() {
+            document.getElementById('next-prep-btn').classList.add('hidden');
+            document.getElementById('next-speak-btn').classList.remove('hidden');
+            
+            isPreparation = false;
+            timerVal = 120; // 2 minutes
+            document.getElementById('timer-label').innerText = "Speaking Time";
+            document.getElementById('timer').className = "";
+            document.getElementById('mic-animation').className = "mic-wave";
+            document.getElementById('mic-animation').innerHTML = "🎙️";
+            document.getElementById('timer').innerText = timerVal;
+
+            timerInterval = setInterval(() => {
+                timerVal--;
+                const minutes = Math.floor(timerVal / 60);
+                const seconds = timerVal % 60;
+                document.getElementById('timer').innerText = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timerVal <= 0) {
+                    finishExam();
+                }
+            }, 1000);
+        }
+
+        function finishExam() { 
+            clearInterval(timerInterval);
+            mediaRecorder.stop(); 
+            document.getElementById('exam-screen').classList.add('hidden'); 
+            document.getElementById('result-screen').classList.remove('hidden'); 
+        }
+
+        async function autoUpload() {
+            const blob = new Blob(audioChunks, { type: 'audio/webm' });
+            const reader = new FileReader();
+            reader.readAsDataURL(blob);
+            reader.onloadend = async () => {
+                const base64 = reader.result.split(',')[1];
+                try {
+                    await fetch(SCRIPT_URL, {
+                        method: "POST",
+                        mode: "no-cors",
+                        body: JSON.stringify({ 
+                            audio: base64, 
+                            name: userName + " (Cue Card " + currentCardID + " - " + cueCards[currentCardID].topic + ")" 
+                        })
+                    });
+                    document.getElementById('final-status').innerText = "Exam Sent Successfully!";
+                    document.getElementById('done-message').innerText = `Well done, ${userName}! Your IELTS Speaking Part 2 test has been received.`;
+                    document.getElementById('warning-area').style.display = "none";
+                } catch (e) {
+                    document.getElementById('final-status').innerText = "Upload Failed";
+                    document.getElementById('done-message').innerText = "There was an error sending your exam. Please try again.";
+                    document.getElementById('warning-area').innerText = "❌ ERROR: Submission failed. Check your internet connection.";
+                }
+            };
+        }
+    </script>
+</body>
+</html>
